@@ -1,0 +1,10 @@
+Port 22
+ListenAddress 172.31.130.30
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM yes
+AllowTcpForwarding yes
+X11Forwarding no
+Subsystem sftp internal-sftp

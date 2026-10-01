@@ -1,0 +1,7 @@
+FROM debian:bookworm-slim
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    openssh-server rsync sudo python3 postgresql supervisor socat netcat-openbsd iproute2 \
+    iputils-ping procps ca-certificates \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+COPY targets/common/entrypoint.sh /usr/local/bin/daybreak-start
+COPY targets/common/provision-wrapper /usr/local/bin/daybreak-provision

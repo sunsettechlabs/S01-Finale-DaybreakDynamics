@@ -1,0 +1,215 @@
+{
+  "name": "daybreak-terminal-finale",
+  "services": {
+    "attacker": {
+      "container_name": "attacker",
+      "image": "daybreak-terminal-finale-attacker",
+      "build": {
+        "context": ".",
+        "dockerfile": "attacker/Dockerfile"
+      },
+      "hostname": "kali",
+      "networks": {
+        "edge": {
+          "ipv4_address": "172.31.110.20"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "nmap --version >/dev/null && rsync --version >/dev/null && psql --version >/dev/null"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "restart": "no"
+    },
+    "backup-gateway": {
+      "build": {
+        "context": ".",
+        "dockerfile": "targets/backup-gateway/Dockerfile"
+      },
+      "hostname": "backup-gateway",
+      "networks": {
+        "edge": {
+          "ipv4_address": "172.31.110.10"
+        },
+        "operations": {
+          "ipv4_address": "172.31.120.10"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -f /run/daybreak-ready && nc -z 172.31.110.10 22 && nc -z 172.31.110.10 873"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40,
+        "start_period": "5s"
+      },
+      "restart": "no"
+    },
+    "research-db": {
+      "build": {
+        "context": ".",
+        "dockerfile": "targets/research-db/Dockerfile"
+      },
+      "hostname": "research-db",
+      "networks": {
+        "operations": {
+          "ipv4_address": "172.31.120.20"
+        },
+        "research": {
+          "ipv4_address": "172.31.130.10"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -f /run/daybreak-ready && nc -z 172.31.120.20 5432"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40,
+        "start_period": "5s"
+      },
+      "restart": "no"
+    },
+    "research-archive": {
+      "build": {
+        "context": ".",
+        "dockerfile": "targets/research-archive/Dockerfile"
+      },
+      "hostname": "research-archive",
+      "networks": {
+        "research": {
+          "ipv4_address": "172.31.130.20"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -f /run/daybreak-ready && nc -z 172.31.130.20 22"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40,
+        "start_period": "5s"
+      },
+      "restart": "no"
+    },
+    "engineering-relay": {
+      "build": {
+        "context": ".",
+        "dockerfile": "targets/engineering-relay/Dockerfile"
+      },
+      "hostname": "engineering-relay",
+      "networks": {
+        "research": {
+          "ipv4_address": "172.31.130.30"
+        },
+        "testing": {
+          "ipv4_address": "172.31.140.10"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -f /run/daybreak-ready && nc -z 172.31.130.30 22"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40,
+        "start_period": "5s"
+      },
+      "restart": "no"
+    },
+    "engineer-workstation": {
+      "build": {
+        "context": ".",
+        "dockerfile": "targets/engineer-workstation/Dockerfile"
+      },
+      "hostname": "engineer-workstation",
+      "networks": {
+        "testing": {
+          "ipv4_address": "172.31.140.20"
+        }
+      },
+      "sysctls": {
+        "net.ipv4.ip_forward": "0"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -f /run/daybreak-ready && nc -z 172.31.140.20 22 && pgrep -u labrunner -f thermal_service.py >/dev/null && test -f /var/lib/daybreak-thermal/results/latest.json"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40,
+        "start_period": "5s"
+      },
+      "restart": "no",
+      "mem_limit": "512m",
+      "pids_limit": 128
+    }
+  },
+  "networks": {
+    "edge": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.31.110.0/24"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.31.120.0/24"
+          }
+        ]
+      }
+    },
+    "research": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.31.130.0/24"
+          }
+        ]
+      }
+    },
+    "testing": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.31.140.0/24"
+          }
+        ]
+      }
+    }
+  }
+}

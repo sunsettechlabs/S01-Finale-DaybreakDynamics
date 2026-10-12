@@ -75,10 +75,10 @@
         "net.ipv4.ip_forward": "0"
       },
       "healthcheck": {
-        "test": [
-          "CMD-SHELL",
-          "test -f /run/daybreak-ready && nc -z 172.31.120.20 5432"
-        ],
+          "test": [
+            "CMD-SHELL",
+            "test -f /run/daybreak-ready && nc -z 172.31.120.20 5432 && nc -z 172.31.120.20 22"
+          ],
         "interval": "3s",
         "timeout": "3s",
         "retries": 40,

@@ -26,7 +26,7 @@ docker exec -it attacker bash
 
 Both project-name checks must print `daybreak-terminal-finale`. Check the first **before** running reset. If either prints `daybreak-playground`, you are using the older web-based Daybreak lab; its Edge host serves HTTP on port 80 and follows a different mission path.
 
-Kali includes Nmap, rsync, SSH/SFTP, PostgreSQL client, socat, proxychains4, sshpass, netcat, Python, curl, tmux, and common archive/hash tools. Tools have been tested inside the container, including Nmap scans through an earned tunnel. No solution helpers or recovered credentials are installed in Kali.
+Kali includes Nmap, rsync, SSH/SFTP, proxychains4, sshpass, netcat, Python, curl, tmux, and common archive/hash tools. A PostgreSQL client and socat are also installed, but neither is required for the mission. Tools have been tested inside the container, including Nmap scans through an earned tunnel. No solution helpers or recovered credentials are installed in Kali.
 
 Reset restores the entire mission to its starting state, replaces educational credentials/keys, clears thermal results, and assigns a fresh run identifier. There are no episode selections or replay scripts.
 

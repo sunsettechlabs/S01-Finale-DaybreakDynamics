@@ -12,13 +12,13 @@ These hints are separate from the engagement packet. Reveal only the next level 
 
 1. A foothold is also a vantage point. Compare the gateway's interfaces with Kali's.
 2. Scheduled jobs require connection settings; investigate the automation account's job files.
-3. Forward the internal database port through the earned SSH account and use `psql` with the recovered job credential. Enumerate role memberships; a database permission may allow server-side program execution.
+3. The job configuration also names a legacy SSH maintenance login that reuses its credential. Verify Operations SSH from the gateway, then forward that port through the earned gateway account and log in as the named user.
 
 ## Research archive
 
-1. Database execution runs on the server as an OS account. Investigate that account and its network context.
-2. Research export jobs keep a connection profile outside the database itself.
-3. Use the earned database execution to establish a Research relay and inspect `/var/lib/postgresql/jobs`. Authenticate to the archive with SFTP, retrieve its bundle and checksum manifest, and verify the downloaded copy.
+1. Your Operations SSH account has a home directory and a second network vantage point. List before opening files.
+2. A home-directory export note points to the Research archive connection profile.
+3. Use SSH local forwarding through the authenticated Operations account to reach the archive's SFTP service. Retrieve its bundle and checksum manifest, then verify the downloaded copy.
 
 ## Engineering relay
 
@@ -42,4 +42,4 @@ These hints are separate from the engagement packet. Reveal only the next level 
 
 1. Confirm a service works from the foothold adjacent to it before testing the full tunnel.
 2. Check local listener addresses and port conflicts. Preserve each earlier pivot while opening the next.
-3. SOCKS proxies carry socket connections, not raw Nmap probes. Through proxychains, use TCP connect scanning with `-sT -Pn -n`; discover deeper network context from earned hosts rather than sending raw probes through SOCKS.
+3. Each deeper SSH forward needs its earlier forward to stay open. If using proxychains for an optional Nmap check, use TCP connect scanning with `-sT -Pn -n`; raw probes do not pass through SOCKS.
